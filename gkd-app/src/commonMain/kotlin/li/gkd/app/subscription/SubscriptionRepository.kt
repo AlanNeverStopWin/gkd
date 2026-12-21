@@ -519,7 +519,7 @@ object SubscriptionRepository {
                             order = items.minOfOrNull { it.order } ?: 0,
                         )).copy(enable = true, updateUrl = null)
                 saveLocked(now, newItem = item, insertItem = existing == null)
-                result = SubscriptionResult.Success(SuccessKind.Imported)
+                result = SubscriptionResult.Success(SubscriptionResult.SuccessKind.Imported)
             }
             if (!acquired) return@withContext SubscriptionResult.Busy
             result
