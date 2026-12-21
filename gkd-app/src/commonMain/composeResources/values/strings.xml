@@ -808,6 +808,9 @@
     <string name="startup_failed">Startup failed</string>
     <string name="status_statistics_description">Show service status and statistics</string>
     <string name="subscription_add">Add subscription</string>
+    <string name="subscription_import_file">Import subscription file</string>
+    <string name="subscription_import_success">Local subscription imported</string>
+    <string name="subscription_import_confirm">This replaces the current local subscription rules. Continue?</string>
     <string name="subscription_add_dialog_open">Open add subscription dialog</string>
     <string name="subscription_add_success">Subscription added</string>
     <string name="subscription_app_disabled">App master switch is off in this subscription</string>

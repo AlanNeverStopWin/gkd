@@ -15,6 +15,13 @@ actual suspend fun UiHost.pickBackupFile(): FileSource? =
         FileSource.Uri(it.toString())
     }
 
+actual suspend fun UiHost.pickSubscriptionFile(): FileSource? =
+    mainVm.androidState.activityResults.openDocument(
+        "application/json",
+        "text/plain",
+        "application/octet-stream",
+    )?.let { FileSource.Uri(it.toString()) }
+
 actual suspend fun UiHost.shareExportFile(
     title: String,
     create: suspend () -> File,

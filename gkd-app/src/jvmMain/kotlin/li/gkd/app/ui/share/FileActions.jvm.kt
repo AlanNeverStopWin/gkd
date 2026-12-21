@@ -18,6 +18,11 @@ actual suspend fun UiHost.pickBackupFile(): FileSource? {
     return FileSource.Local(file)
 }
 
+actual suspend fun UiHost.pickSubscriptionFile(): FileSource? {
+    val file = fileActions.choose(appStorage().sharedCache) ?: return null
+    return FileSource.Local(file)
+}
+
 actual suspend fun UiHost.shareExportFile(
     title: String,
     create: suspend () -> File,

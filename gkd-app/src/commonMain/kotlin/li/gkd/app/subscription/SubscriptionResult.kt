@@ -1,4 +1,4 @@
-package li.gkd.app.subscription
+﻿package li.gkd.app.subscription
 
 import li.gkd.app.error.ErrorMessage
 import li.gkd.app.error.resolveMessage
@@ -54,6 +54,7 @@ sealed interface SubscriptionResult {
         Added(Res.string.subscription_add_success),
         Modified(Res.string.subscription_edit_success),
         Refreshed(Res.string.subscriptions_updated_count),
+        Imported(Res.string.subscription_import_success),
     }
 
     enum class FailureReason(val messageResource: StringResource) {

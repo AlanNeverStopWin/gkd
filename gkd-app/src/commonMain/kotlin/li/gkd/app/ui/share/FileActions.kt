@@ -11,6 +11,8 @@ expect fun UiHost.launchFileAction(block: suspend CoroutineScope.() -> Unit): Jo
 
 expect suspend fun UiHost.pickBackupFile(): FileSource?
 
+expect suspend fun UiHost.pickSubscriptionFile(): FileSource?
+
 expect suspend fun UiHost.shareExportFile(
     title: String,
     create: suspend () -> File,

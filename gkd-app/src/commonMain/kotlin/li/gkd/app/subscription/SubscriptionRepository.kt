@@ -1,4 +1,4 @@
-package li.gkd.app.subscription
+﻿package li.gkd.app.subscription
 
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
@@ -18,6 +18,7 @@ import li.gkd.app.logging.logText
 import li.gkd.app.network.NetworkClients
 import li.gkd.app.network.isNetworkRequestAllowed
 import li.gkd.app.network.logNetworkFailure
+import li.gkd.app.resources.*
 import li.gkd.app.settings.SettingsRepository
 import li.gkd.app.state.Loadable
 import li.gkd.app.state.MutexState
@@ -29,6 +30,7 @@ import li.gkd.db.SubscriptionIds
 import li.songe.codeorigin.CallSite
 import li.songe.json5.Json5ParseException
 import li.songe.json5.decodeFromJson5String
+import org.jetbrains.compose.resources.getString
 
 object SubscriptionRepository {
     val files by lazy { FileSubscriptionFiles(appStorage().subscription) }
@@ -479,6 +481,45 @@ object SubscriptionRepository {
                     return@tryWithStateLock
                 }
                 result = SubscriptionResult.Success(SubscriptionResult.SuccessKind.Added)
+            }
+            if (!acquired) return@withContext SubscriptionResult.Busy
+            result
+        }
+
+    suspend fun importLocal(bytes: ByteArray, name: String? = null): SubscriptionResult =
+        withContext(Dispatchers.IO) {
+            var result: SubscriptionResult = SubscriptionResult.Busy
+            val acquired = updateMutex.tryWithStateLock {
+                val parsed =
+                    try {
+                        RawSubscriptionParser.parse(bytes.decodeToString())
+                    } catch (e: Exception) {
+                        result =
+                            SubscriptionResult.Failure(
+                                SubscriptionResult.FailureReason.Parse,
+                                cause = e,
+                            )
+                        return@tryWithStateLock
+                    }
+                val localName =
+                    name?.takeIf { it.isNotBlank() }
+                        ?: parsed.name.ifBlank { getString(Res.string.subscription_local) }
+                val now = parsed.copy(
+                    id = SubscriptionIds.LOCAL,
+                    name = localName,
+                    updateUrl = null,
+                    checkUpdateUrl = null,
+                )
+                val items = Db.subsItemDao.queryAll()
+                val existing = items.find { it.id == SubscriptionIds.LOCAL }
+                val item =
+                    (existing
+                        ?: SubsItem(
+                            id = SubscriptionIds.LOCAL,
+                            order = items.minOfOrNull { it.order } ?: 0,
+                        )).copy(enable = true, updateUrl = null)
+                saveLocked(now, newItem = item, insertItem = existing == null)
+                result = SubscriptionResult.Success(SuccessKind.Imported)
             }
             if (!acquired) return@withContext SubscriptionResult.Busy
             result

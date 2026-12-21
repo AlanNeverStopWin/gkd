@@ -1,4 +1,5 @@
 package li.gkd.app.network
 
 // Real requests determine reachability; no unrelated host gates them.
-actual fun isNetworkRequestAllowed(): Boolean = true
+// Offline build: the manifest ships without INTERNET, so never attempt a request.
+actual fun isNetworkRequestAllowed(): Boolean = false

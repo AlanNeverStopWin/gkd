@@ -808,6 +808,9 @@
     <string name="startup_failed">启动失败</string>
     <string name="status_statistics_description">显示运行状态及统计数据</string>
     <string name="subscription_add">添加订阅</string>
+    <string name="subscription_import_file">导入订阅文件</string>
+    <string name="subscription_import_success">本地订阅导入成功</string>
+    <string name="subscription_import_confirm">将覆盖当前本地订阅规则，继续？</string>
     <string name="subscription_add_dialog_open">打开添加订阅弹窗</string>
     <string name="subscription_add_success">成功添加订阅</string>
     <string name="subscription_app_disabled">此订阅的应用开关已关闭</string>

@@ -1,4 +1,4 @@
-package li.gkd.app.ui.home
+﻿package li.gkd.app.ui.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,11 +53,13 @@ import li.gkd.app.ui.component.rememberReorderSession
 import li.gkd.app.ui.navigation.UpsertRuleGroupRoute
 import li.gkd.app.ui.option.UpdateTimeOption
 import li.gkd.app.ui.platform.GkBackHandler
+import li.gkd.app.ui.platform.LocalUiHost
 import li.gkd.app.ui.share.launchUi
 import li.gkd.app.ui.subscription.SubsManageUiState
 import li.gkd.app.ui.text.formatTimeAgo
 import li.gkd.app.util.ToastUtils
 import li.gkd.db.SubscriptionIds
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -68,6 +70,7 @@ fun subsManagePage(
     loadableState: Loadable<SubsManageUiState>,
 ): ScaffoldExt {
     val mainVm = MainViewModel.requireCurrent()
+    val host = LocalUiHost.current
     val state = loadableState.value
     val refresh: () -> Unit = {
         vm.scope.launchUi { vm.refreshSubscriptions().message()?.let { ToastUtils.show(it) } }
@@ -111,6 +114,31 @@ fun subsManagePage(
                 checked = store.subsPowerWarn,
                 onCheckedChange = vm::setPowerWarningEnabled,
             )
+            TextButton(
+                onClick = {
+                    vm.scope.launchUi {
+                        val source = host.pickSubscriptionFile()
+                        if (source == null) {
+                            ToastUtils.show(getString(Res.string.file_not_selected))
+                            return@launchUi
+                        }
+                        val current = SubscriptionRepository.snapshotFlow.value.value
+                            ?.subscriptions?.get(SubscriptionIds.LOCAL)
+                        if (current?.hasRule == true) {
+                            val confirmed = mainVm.dialogRequests.confirm(
+                                title = getString(Res.string.subscription_import_file),
+                                text = getString(Res.string.subscription_import_confirm),
+                                confirmText = getString(Res.string.action_continue),
+                            )
+                            if (!confirmed) return@launchUi
+                        }
+                        vm.importSubscriptionFile(source)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(Res.string.subscription_import_file))
+            }
         }
     }
 
