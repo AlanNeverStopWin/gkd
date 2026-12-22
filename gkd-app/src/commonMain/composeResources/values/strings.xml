@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="language_title">Languages</string>
     <string name="settings_appearance">Appearance</string>
@@ -811,6 +811,7 @@
     <string name="subscription_import_file">Import subscription file</string>
     <string name="subscription_import_success">Local subscription imported</string>
     <string name="subscription_import_confirm">This replaces the current local subscription rules. Continue?</string>
+    <string name="subscription_import_to_local">Import to local subscription</string>
     <string name="subscription_add_dialog_open">Open add subscription dialog</string>
     <string name="subscription_add_success">Subscription added</string>
     <string name="subscription_app_disabled">App master switch is off in this subscription</string>

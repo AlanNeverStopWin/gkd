@@ -2,7 +2,9 @@
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,6 +80,26 @@ fun subsManagePage(
     val refresh: () -> Unit = {
         vm.scope.launchUi { vm.refreshSubscriptions().message()?.let { ToastUtils.show(it) } }
     }
+    val importFromFile: () -> Unit = {
+        vm.scope.launchUi {
+            val source = host.pickSubscriptionFile()
+            if (source == null) {
+                ToastUtils.show(getString(Res.string.file_not_selected))
+                return@launchUi
+            }
+            val current = SubscriptionRepository.snapshotFlow.value.value
+                ?.subscriptions?.get(SubscriptionIds.LOCAL)
+            if (current?.hasRule == true) {
+                val confirmed = mainVm.dialogRequests.confirm(
+                    title = getString(Res.string.subscription_import_to_local),
+                    text = getString(Res.string.subscription_import_confirm),
+                    confirmText = getString(Res.string.action_continue),
+                )
+                if (!confirmed) return@launchUi
+            }
+            vm.importSubscriptionFile(source)
+        }
+    }
     GkDesktopKeyHandler(Key.F5, onKey = refresh)
     val settingsDialogVisible by vm.settingsDialogVisible.collectAsStateWithLifecycle()
     val powerWarningItem by vm.powerWarningItemFlow.collectAsStateWithLifecycle()
@@ -117,29 +140,10 @@ fun subsManagePage(
                 onCheckedChange = vm::setPowerWarningEnabled,
             )
             TextButton(
-                onClick = {
-                    vm.scope.launchUi {
-                        val source = host.pickSubscriptionFile()
-                        if (source == null) {
-                            ToastUtils.show(getString(Res.string.file_not_selected))
-                            return@launchUi
-                        }
-                        val current = SubscriptionRepository.snapshotFlow.value.value
-                            ?.subscriptions?.get(SubscriptionIds.LOCAL)
-                        if (current?.hasRule == true) {
-                            val confirmed = mainVm.dialogRequests.confirm(
-                                title = getString(Res.string.subscription_import_file),
-                                text = getString(Res.string.subscription_import_confirm),
-                                confirmText = getString(Res.string.action_continue),
-                            )
-                            if (!confirmed) return@launchUi
-                        }
-                        vm.importSubscriptionFile(source)
-                    }
-                },
+                onClick = { importFromFile() },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(text = stringResource(Res.string.subscription_import_file))
+                Text(text = stringResource(Res.string.subscription_import_to_local))
             }
         }
     }
@@ -298,21 +302,33 @@ fun subsManagePage(
             )
         },
         floatingActionButton = {
-            GkAnimatedFloatingActionButton(
-                contentDescription = stringResource(Res.string.subscription_add),
-                onClickLabel = stringResource(Res.string.subscription_add_dialog_open),
-                visible = !isSelectedMode,
-                onClick = {
-                    if (refreshing) {
-                        ToastUtils.show(Res.string.subscription_refresh_wait_compact.getSync())
-                    } else {
-                        vm.scope.launchUi {
-                            mainVm.subsLinkDialog.request()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GkAnimatedFloatingActionButton(
+                    contentDescription = stringResource(Res.string.subscription_add),
+                    onClickLabel = stringResource(Res.string.subscription_add_dialog_open),
+                    visible = !isSelectedMode,
+                    onClick = {
+                        if (refreshing) {
+                            ToastUtils.show(Res.string.subscription_refresh_wait_compact.getSync())
+                        } else {
+                            vm.scope.launchUi {
+                                mainVm.subsLinkDialog.request()
+                            }
                         }
-                    }
-                },
-                imageVector = GkIcons.Add,
-            )
+                    },
+                    imageVector = GkIcons.Add,
+                )
+                GkAnimatedFloatingActionButton(
+                    contentDescription = stringResource(Res.string.subscription_import_file),
+                    onClickLabel = stringResource(Res.string.subscription_import_file),
+                    visible = !isSelectedMode,
+                    onClick = { importFromFile() },
+                    imageVector = GkIcons.ArrowDownward,
+                )
+            }
         },
     ) { contentPadding ->
         val reorderableLazyColumnState =
